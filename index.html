@@ -233,7 +233,7 @@ async function loadPano(reset=true){
   if(sphere.material.map)sphere.material.map.dispose();sphere.material.map=tex;sphere.material.needsUpdate=true;sphere.visible=true}
   active=id;S.seen[id]=1;S.see[z]=1;save();dirty=true;
 
- }catch(e){if(request===seq){active=-1;toast('本景未能读取，请检查资源文件或切换下一景。',5000)}}
+ }catch(e){if(request===seq){active=-1;toast('本景未能读取，点相机重试或切换下一景。',5000)}}
  finally{clearTimeout(spinner);if(request===seq)$('#busy').hidden=true}
 }
 function setMode(m,reset=true){
@@ -341,7 +341,7 @@ addEventListener('keydown',e=>{
 })
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>{keys.clear();stick=[0,0];moving=0})
 function snap(){
- if(mode==='pano'&&active!==curr()[1])return;
+ if(mode==='pano'&&active!==curr()[1]){toast(active===-1?'本景未能读取，正在重试。加载后请再次取景。':'全景仍在加载，画面切换后请再次取景。',3200);if(active===-1)loadPano(false);return}
  if(S.photo.length>=12){toast('已存 12 张，请先在调查本中整理影像。');return}
  render();let c=document.createElement('canvas');c.width=640;c.height=Math.round(640*H/W);let g=c.getContext('2d'),a=bg.firstElementChild;
  g.drawImage(a,0,0,a.width,a.height,0,0,c.width,c.height);
@@ -352,7 +352,7 @@ function snap(){
 }
 const actions={
  mode:m=>setMode(m),zone:v=>go(home(+v)),prev:()=>step(-1),next:()=>step(1),zoom:v=>zoom(+v),reset:()=>{if(mode==='map'){terrain.enter();return}go(pos)},tags:()=>{tagOn=!tagOn;ui()},snap,close,
- full:()=>{try{let p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p.catch(()=>toast('浏览器未允许全屏'))}catch{toast('请使用浏览器的全屏功能')}},
+ full:()=>{try{let p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p.catch(()=>toast('浏览器未允许全屏，可用章节上方的另开窗口实训'))}catch{toast('请使用浏览器的全屏功能')}},
  auto:()=>{runAuto=!runAuto;ui()},over:()=>{walk.over();ui();dirty=true},forward:()=>{moving=1.4},
  entry:v=>{close();if(mode==='map')setMode('pano');go(+v)},panoAt:v=>{close();pos=home(+v);zone=+v;S.pos=pos;save();setMode('pano')},
  gallery:()=>photos(zone),strip:v=>photos(+v),book:()=>openBook(),help:()=>help(),mission:()=>missions(),plant:v=>plant(+v),near:()=>atStop(),mapAction:v=>terrain.action(v)
@@ -1132,7 +1132,7 @@ function fieldReceipt(){
  if(pics.length)line.push('有注记的实景 '+pics.length+' 张，'+Z[pics[0].z][0]+' '+pics[0].code+'。');
  for(let [i,p] of plots.entries()){
   let x=S.pit[i];if(!x?.first)continue;
-  line.push(p.id+'框 '+p.side**2+' ㎡，首次数 '+x.first.num+' 株，漏 '+x.first.missed+'、误 '+x.first.extra+'，当前 '+x.picked.length+' 株，盖度 '+(x.cover?x.cover+'%':'待填')+(x.ok?'。':'（待核对）。'));
+  line.push(p.id+'框 '+p.side**2+' ㎡，首次计数 '+x.first.num+' 株，漏 '+x.first.missed+'、误 '+x.first.extra+'，当前 '+x.picked.length+' 株，盖度 '+(x.cover?x.cover+'%':'待填')+(x.ok?'。':'（待核对）。'));
  }
  if(a)line.push('合计 '+n+' 株 / '+a+' ㎡'+(S.density?.n===totalPlots()?'，合并密度 '+Number(S.density.value).toFixed(2)+' 株/㎡。':'，待计算。'));
  line.push('标本 CF-PS-02 '+(S.pressed?'已核签':'完成压制步骤 '+S.press.length+'/4')+'。');
